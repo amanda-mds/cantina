@@ -57,18 +57,11 @@ public class UsuarioUserDetailsService
 
         Usuario usuario = encontrados.get(0);
 
-        if (!usuario.isAtivo()) {
-            throw new UsernameNotFoundException(
-                    "Este usuário está inativo."
-            );
-        }
-
         return User.builder()
                 .username(usuario.getEmail())
                 .password(usuario.getSenha())
-                .roles(
-                        usuario.getTipoUsuario().name()
-                )
+                .roles(usuario.getTipoUsuario().name())
+                .disabled(!usuario.isAtivo())
                 .build();
     }
 }

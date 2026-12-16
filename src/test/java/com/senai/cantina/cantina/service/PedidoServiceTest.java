@@ -2,12 +2,15 @@ package com.senai.cantina.cantina.service;
 
 import com.senai.cantina.cantina.exception.RecursoNaoEncontradoException;
 import com.senai.cantina.cantina.exception.RegraNegocioException;
+import com.senai.cantina.cantina.model.Pagamento;
+import com.senai.cantina.cantina.model.Pagamento.StatusPagamento;
 import com.senai.cantina.cantina.model.Pedido;
 import com.senai.cantina.cantina.model.Pedido.StatusPedido;
 import com.senai.cantina.cantina.model.Pedido.TipoPedido;
 import com.senai.cantina.cantina.model.Produto;
 import com.senai.cantina.cantina.model.Usuario;
 import com.senai.cantina.cantina.repository.ItemPedidoRepository;
+import com.senai.cantina.cantina.repository.PagamentoRepository;
 import com.senai.cantina.cantina.repository.PedidoRepository;
 import com.senai.cantina.cantina.repository.ProdutoRepository;
 import com.senai.cantina.cantina.repository.UsuarioRepository;
@@ -45,6 +48,9 @@ class PedidoServiceTest {
 
     @Mock
     private UsuarioRepository usuarioRepository;
+
+    @Mock
+    private PagamentoRepository pagamentoRepository;
 
     @InjectMocks
     private PedidoService pedidoService;
@@ -307,6 +313,28 @@ class PedidoServiceTest {
         }
 
         @Test
+        @DisplayName("deve cancelar também o pagamento pendente do pedido")
+        void deveCancelarPagamentoPendenteJunto() {
+            Pedido pedido = criarPedidoEditavel();
+
+            Pagamento pagamento = new Pagamento();
+            pagamento.setStatus(StatusPagamento.PENDENTE);
+
+            when(pedidoRepository.buscarCompletoPorId(pedido.getId()))
+                    .thenReturn(Optional.of(pedido));
+            when(pagamentoRepository.findByPedidoId(pedido.getId()))
+                    .thenReturn(Optional.of(pagamento));
+            when(pedidoRepository.save(any(Pedido.class)))
+                    .thenAnswer(chamada -> chamada.getArgument(0));
+
+            pedidoService.cancelarPendente(pedido.getId());
+
+            assertThat(pagamento.getStatus())
+                    .isEqualTo(StatusPagamento.CANCELADO);
+            verify(pagamentoRepository).save(pagamento);
+        }
+
+        @Test
         @DisplayName("não deve cancelar um pedido que já está em preparo")
         void naoDeveCancelarPedidoEmPreparo() {
             Pedido pedido = criarPedidoEditavel();
@@ -352,3 +380,4 @@ class PedidoServiceTest {
         return pedido;
     }
 }
+ 

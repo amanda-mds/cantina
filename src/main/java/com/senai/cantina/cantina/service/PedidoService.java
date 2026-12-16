@@ -11,12 +11,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.senai.cantina.cantina.exception.RecursoNaoEncontradoException;
 import com.senai.cantina.cantina.model.ItemPedido;
+import com.senai.cantina.cantina.model.Pagamento.StatusPagamento;
 import com.senai.cantina.cantina.model.Pedido;
 import com.senai.cantina.cantina.model.Pedido.StatusPedido;
 import com.senai.cantina.cantina.model.Pedido.TipoPedido;
 import com.senai.cantina.cantina.model.Produto;
 import com.senai.cantina.cantina.model.Usuario;
 import com.senai.cantina.cantina.repository.ItemPedidoRepository;
+import com.senai.cantina.cantina.repository.PagamentoRepository;
 import com.senai.cantina.cantina.repository.PedidoRepository;
 import com.senai.cantina.cantina.repository.ProdutoRepository;
 import com.senai.cantina.cantina.repository.UsuarioRepository;
@@ -28,17 +30,20 @@ public class PedidoService {
     private final ItemPedidoRepository itemPedidoRepository;
     private final ProdutoRepository produtoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PagamentoRepository pagamentoRepository;
 
     public PedidoService(
             PedidoRepository pedidoRepository,
             ItemPedidoRepository itemPedidoRepository,
             ProdutoRepository produtoRepository,
-            UsuarioRepository usuarioRepository
+            UsuarioRepository usuarioRepository,
+            PagamentoRepository pagamentoRepository
     ) {
         this.pedidoRepository = pedidoRepository;
         this.itemPedidoRepository = itemPedidoRepository;
         this.produtoRepository = produtoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.pagamentoRepository = pagamentoRepository;
     }
 
     @Transactional
@@ -108,16 +113,16 @@ public class PedidoService {
         if (!produto.isAtivo()) {
             throw new RegraNegocioException(
                     "O produto "
-                    + produto.getNome()
-                    + " não está disponível."
+                            + produto.getNome()
+                            + " não está disponível."
             );
         }
 
         ItemPedido itemExistente
                 = buscarItemDoProduto(
-                        pedido,
-                        produtoId
-                );
+                pedido,
+                produtoId
+        );
 
         int quantidadeTotal = quantidade;
 
@@ -131,10 +136,10 @@ public class PedidoService {
 
             throw new RegraNegocioException(
                     "Estoque insuficiente para o produto "
-                    + produto.getNome()
-                    + ". Disponível: "
-                    + produto.getEstoqueAtual()
-                    + "."
+                            + produto.getNome()
+                            + ". Disponível: "
+                            + produto.getEstoqueAtual()
+                            + "."
             );
         }
 
@@ -183,9 +188,9 @@ public class PedidoService {
 
         ItemPedido item
                 = buscarItemDoPedido(
-                        pedido,
-                        itemId
-                );
+                pedido,
+                itemId
+        );
 
         Produto produto = item.getProduto();
 
@@ -194,10 +199,10 @@ public class PedidoService {
 
             throw new RegraNegocioException(
                     "Estoque insuficiente para o produto "
-                    + produto.getNome()
-                    + ". Disponível: "
-                    + produto.getEstoqueAtual()
-                    + "."
+                            + produto.getNome()
+                            + ". Disponível: "
+                            + produto.getEstoqueAtual()
+                            + "."
             );
         }
 
@@ -223,9 +228,9 @@ public class PedidoService {
 
         ItemPedido item
                 = buscarItemDoPedido(
-                        pedido,
-                        itemId
-                );
+                pedido,
+                itemId
+        );
 
         pedido.removerItem(item);
 
@@ -239,10 +244,10 @@ public class PedidoService {
         return pedidoRepository
                 .buscarCompletoPorId(id)
                 .orElseThrow(()
-                        -> new RecursoNaoEncontradoException(
-                        "pedido",
-                        id
-                )
+                                -> new RecursoNaoEncontradoException(
+                                "pedido",
+                                id
+                        )
                 );
     }
 
@@ -263,9 +268,9 @@ public class PedidoService {
                         codigoRetirada.trim()
                 )
                 .orElseThrow(()
-                        -> new RecursoNaoEncontradoException(
-                        "Pedido não encontrado para o código informado."
-                )
+                                -> new RecursoNaoEncontradoException(
+                                "Pedido não encontrado para o código informado."
+                        )
                 );
     }
 
@@ -403,6 +408,13 @@ public class PedidoService {
                 StatusPedido.CANCELADO
         );
 
+        pagamentoRepository.findByPedidoId(id)
+                .filter(pagamento -> pagamento.getStatus() == StatusPagamento.PENDENTE)
+                .ifPresent(pagamento -> {
+                    pagamento.setStatus(StatusPagamento.CANCELADO);
+                    pagamentoRepository.save(pagamento);
+                });
+
         return pedidoRepository.save(pedido);
     }
 
@@ -444,30 +456,30 @@ public class PedidoService {
                 )
                 .findFirst()
                 .orElseThrow(()
-                        -> new RecursoNaoEncontradoException(
-                        "item do pedido",
-                        itemId
-                )
+                                -> new RecursoNaoEncontradoException(
+                                "item do pedido",
+                                itemId
+                        )
                 );
     }
 
     private Produto buscarProduto(Long id) {
         return produtoRepository.findById(id)
                 .orElseThrow(()
-                        -> new RecursoNaoEncontradoException(
-                        "produto",
-                        id
-                )
+                                -> new RecursoNaoEncontradoException(
+                                "produto",
+                                id
+                        )
                 );
     }
 
     private Usuario buscarUsuario(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(()
-                        -> new RecursoNaoEncontradoException(
-                        "usuário",
-                        id
-                )
+                                -> new RecursoNaoEncontradoException(
+                                "usuário",
+                                id
+                        )
                 );
     }
 
@@ -479,9 +491,9 @@ public class PedidoService {
 
             throw new RegraNegocioException(
                     "O pedido não pode mais ser alterado. Status atual: "
-                    + pedido.getStatus()
+                            + pedido.getStatus()
                             .getDescricao()
-                    + "."
+                            + "."
             );
         }
     }
@@ -496,11 +508,11 @@ public class PedidoService {
 
             throw new RegraNegocioException(
                     "Não é possível "
-                    + operacao
-                    + ". Status atual: "
-                    + pedido.getStatus()
+                            + operacao
+                            + ". Status atual: "
+                            + pedido.getStatus()
                             .getDescricao()
-                    + "."
+                            + "."
             );
         }
     }

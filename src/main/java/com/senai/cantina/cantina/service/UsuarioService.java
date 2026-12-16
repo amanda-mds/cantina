@@ -1,5 +1,6 @@
 package com.senai.cantina.cantina.service;
 
+import com.senai.cantina.cantina.dto.CadastroClienteForm;
 import com.senai.cantina.cantina.exception.RegraNegocioException;
 
 import java.util.List;
@@ -28,12 +29,9 @@ public class UsuarioService {
     }
 
     @Transactional
-    public Usuario cadastrarCliente(Usuario usuario) {
+    public Usuario cadastrarCliente(CadastroClienteForm form) {
 
-        String email =
-                usuario.getEmail().trim().toLowerCase();
-
-        usuario.setEmail(email);
+        String email = form.getEmail().trim().toLowerCase();
 
         if (usuarioRepository.existsByEmail(email)) {
             throw new RegraNegocioException(
@@ -41,12 +39,13 @@ public class UsuarioService {
             );
         }
 
+        Usuario usuario = new Usuario();
+        usuario.setNome(form.getNome());
+        usuario.setEmail(email);
+        usuario.setTelefone(form.getTelefone());
+        usuario.setSenha(passwordEncoder.encode(form.getSenha()));
         usuario.setTipoUsuario(TipoUsuario.CLIENTE);
         usuario.setAtivo(true);
-
-        usuario.setSenha(
-                passwordEncoder.encode(usuario.getSenha())
-        );
 
         return usuarioRepository.save(usuario);
     }
@@ -56,6 +55,7 @@ public class UsuarioService {
             Usuario usuario,
             TipoUsuario tipoUsuario
     ) {
+        usuario.setId(null);
         if (tipoUsuario == TipoUsuario.CLIENTE) {
             throw new RegraNegocioException(
                     "Selecione FUNCIONARIO ou GERENTE."

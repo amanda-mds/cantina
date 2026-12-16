@@ -1,6 +1,6 @@
 package com.senai.cantina.cantina.controller;
 
-import com.senai.cantina.cantina.model.Usuario;
+import com.senai.cantina.cantina.dto.CadastroClienteForm;
 import com.senai.cantina.cantina.service.UsuarioService;
 
 import jakarta.validation.Valid;
@@ -33,7 +33,7 @@ public class AuthController {
     public String exibirCadastro(Model model) {
         model.addAttribute(
                 "usuario",
-                new Usuario()
+                new CadastroClienteForm()
         );
 
         return "cadastro";
@@ -43,7 +43,7 @@ public class AuthController {
     public String cadastrar(
             @Valid
             @ModelAttribute("usuario")
-            Usuario usuario,
+            CadastroClienteForm usuario,
             BindingResult resultado,
             Model model,
             RedirectAttributes flash

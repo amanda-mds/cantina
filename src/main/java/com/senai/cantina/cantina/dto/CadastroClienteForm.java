@@ -6,17 +6,20 @@ import jakarta.validation.constraints.Size;
 
 public class CadastroClienteForm {
 
-    @NotBlank(message = "Informe o nome.")
+    @NotBlank(message = "Nome é obrigatório")
+    @Size(min = 3, max = 100, message = "Nome deve conter entre 3 e 100 caracteres")
     private String nome;
 
-    @NotBlank(message = "Informe o e-mail.")
-    @Email(message = "E-mail inválido.")
+    @NotBlank(message = "E-mail é obrigatório")
+    @Email(message = "Informe um e-mail válido")
     private String email;
 
+    @NotBlank(message = "Telefone é obrigatório")
+    @Size(min = 10, max = 20, message = "Informe um telefone válido")
     private String telefone;
 
-    @NotBlank(message = "Informe a senha.")
-    @Size(min = 6, message = "A senha deve ter pelo menos 6 caracteres.")
+    @NotBlank(message = "Senha é obrigatória")
+    @Size(min = 6, max = 72, message = "A senha deve ter entre 6 e 72 caracteres")
     private String senha;
 
     public String getNome() {

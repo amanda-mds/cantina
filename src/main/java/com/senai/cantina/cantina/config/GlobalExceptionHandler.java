@@ -48,6 +48,7 @@ public class GlobalExceptionHandler {
             TransactionSystemException.class,
             UnexpectedRollbackException.class
     })
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String tratarErroDeTransacao(
             RuntimeException exception,
             Model model

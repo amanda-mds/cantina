@@ -55,8 +55,8 @@ public class MovimentacaoEstoqueService {
 
             throw new RegraNegocioException(
                     "Não é possível registrar entrada para o produto "
-                    + produto.getNome()
-                    + " pois ele está inativo."
+                            + produto.getNome()
+                            + " pois ele está inativo."
             );
         }
 
@@ -102,8 +102,8 @@ public class MovimentacaoEstoqueService {
 
             throw new RegraNegocioException(
                     "Não é possível registrar perda para o produto "
-                    + produto.getNome()
-                    + " pois ele está inativo."
+                            + produto.getNome()
+                            + " pois ele está inativo."
             );
         }
 
@@ -112,10 +112,10 @@ public class MovimentacaoEstoqueService {
         if (saldoAnterior < quantidade) {
             throw new RegraNegocioException(
                     "Estoque insuficiente para o produto "
-                    + produto.getNome()
-                    + ". Disponível: "
-                    + saldoAnterior
-                    + "."
+                            + produto.getNome()
+                            + ". Disponível: "
+                            + saldoAnterior
+                            + "."
             );
         }
 
@@ -272,12 +272,12 @@ public class MovimentacaoEstoqueService {
     }
 
     private Produto buscarProduto(Long id) {
-        return produtoRepository.findById(id)
+        return produtoRepository.buscarPorIdComBloqueio(id)
                 .orElseThrow(()
-                        -> new RecursoNaoEncontradoException(
-                        "produto",
-                        id
-                )
+                                -> new RecursoNaoEncontradoException(
+                                "produto",
+                                id
+                        )
                 );
     }
 

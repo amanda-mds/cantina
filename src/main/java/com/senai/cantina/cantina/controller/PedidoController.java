@@ -2,6 +2,7 @@ package com.senai.cantina.cantina.controller;
 
 import java.security.Principal;
 
+import com.senai.cantina.cantina.config.ControleAcesso;
 import com.senai.cantina.cantina.model.Pedido;
 import com.senai.cantina.cantina.model.Pedido.TipoPedido;
 import com.senai.cantina.cantina.model.Usuario;
@@ -27,99 +28,59 @@ public class PedidoController {
     private final PedidoService pedidoService;
     private final ProdutoService produtoService;
     private final UsuarioService usuarioService;
+    private final ControleAcesso controleAcesso;
 
     public PedidoController(
             PedidoService pedidoService,
             ProdutoService produtoService,
-            UsuarioService usuarioService
+            UsuarioService usuarioService,
+            ControleAcesso controleAcesso
     ) {
         this.pedidoService = pedidoService;
         this.produtoService = produtoService;
         this.usuarioService = usuarioService;
+        this.controleAcesso = controleAcesso;
     }
 
     @GetMapping("/novo")
-    public String exibirNovoPedido(
-            Model model
-    ) {
+    public String exibirNovoPedido(Model model) {
         Pedido pedido = new Pedido();
+        pedido.setTipoPedido(TipoPedido.RESERVA);
 
-        pedido.setTipoPedido(
-                TipoPedido.RESERVA
-        );
-
-        model.addAttribute(
-                "pedido",
-                pedido
-        );
-
-        model.addAttribute(
-                "tiposPedido",
-                TipoPedido.values()
-        );
+        model.addAttribute("pedido", pedido);
+        model.addAttribute("tiposPedido", TipoPedido.values());
 
         return "pedido/novo";
     }
 
     @PostMapping("/novo")
     public String criarPedido(
-            @ModelAttribute("pedido")
-            Pedido pedido,
+            @ModelAttribute("pedido") Pedido pedido,
             Principal principal,
             Model model,
             RedirectAttributes flash
     ) {
         try {
-            Usuario usuario =
-                    usuarioService.buscarPorEmail(
-                            principal.getName()
-                    );
+            Usuario usuario = usuarioService.buscarPorEmail(principal.getName());
+            Pedido salvo = pedidoService.criar(usuario.getId(), pedido);
 
-            Pedido salvo =
-                    pedidoService.criar(
-                            usuario.getId(),
-                            pedido
-                    );
+            flash.addFlashAttribute("sucesso",
+                    "Pedido iniciado com sucesso! Agora adicione os produtos.");
 
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Pedido iniciado com sucesso! Agora adicione os produtos."
-            );
-
-            return "redirect:/pedido/"
-                    + salvo.getId();
+            return "redirect:/pedido/" + salvo.getId();
 
         } catch (Exception exception) {
-            model.addAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
-
-            model.addAttribute(
-                    "tiposPedido",
-                    TipoPedido.values()
-            );
-
+            model.addAttribute("erro", exception.getMessage());
+            model.addAttribute("tiposPedido", TipoPedido.values());
             return "pedido/novo";
         }
     }
 
     @GetMapping("/meus")
-    public String meusPedidos(
-            Principal principal,
-            Model model
-    ) {
-        Usuario usuario =
-                usuarioService.buscarPorEmail(
-                        principal.getName()
-                );
+    public String meusPedidos(Principal principal, Model model) {
+        Usuario usuario = usuarioService.buscarPorEmail(principal.getName());
 
-        model.addAttribute(
-                "pedidos",
-                pedidoService.listarPorUsuario(
-                        usuario.getId()
-                )
-        );
+        model.addAttribute("pedidos", pedidoService.listarPorUsuario(usuario.getId()));
 
         return "pedido/meus-pedidos";
     }
@@ -130,23 +91,11 @@ public class PedidoController {
             Authentication authentication,
             Model model
     ) {
-        Pedido pedido =
-                pedidoService.buscarPorId(id);
+        Pedido pedido = pedidoService.buscarPorId(id);
+        controleAcesso.verificarAcesso(pedido, authentication);
 
-        verificarAcesso(
-                pedido,
-                authentication
-        );
-
-        model.addAttribute(
-                "pedido",
-                pedido
-        );
-
-        model.addAttribute(
-                "produtos",
-                produtoService.listarAtivos()
-        );
+        model.addAttribute("pedido", pedido);
+        model.addAttribute("produtos", produtoService.listarAtivos());
 
         return "pedido/detalhes";
     }
@@ -160,38 +109,20 @@ public class PedidoController {
             RedirectAttributes flash
     ) {
         try {
-            Pedido pedido =
-                    pedidoService.buscarPorId(id);
+            Pedido pedido = pedidoService.buscarPorId(id);
+            controleAcesso.verificarAcesso(pedido, authentication);
 
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
-
-            pedidoService.adicionarItem(
-                    id,
-                    produtoId,
-                    quantidade
-            );
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Produto adicionado ao pedido."
-            );
+            pedidoService.adicionarItem(id, produtoId, quantidade);
+            flash.addFlashAttribute("sucesso", "Produto adicionado ao pedido.");
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
+            flash.addFlashAttribute("erro", exception.getMessage());
         }
 
         return "redirect:/pedido/" + id;
     }
 
-    @PostMapping(
-            "/{id}/item/{itemId}/quantidade"
-    )
+    @PostMapping("/{id}/item/{itemId}/quantidade")
     public String alterarQuantidade(
             @PathVariable Long id,
             @PathVariable Long itemId,
@@ -200,38 +131,20 @@ public class PedidoController {
             RedirectAttributes flash
     ) {
         try {
-            Pedido pedido =
-                    pedidoService.buscarPorId(id);
+            Pedido pedido = pedidoService.buscarPorId(id);
+            controleAcesso.verificarAcesso(pedido, authentication);
 
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
-
-            pedidoService.alterarQuantidade(
-                    id,
-                    itemId,
-                    quantidade
-            );
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Quantidade atualizada."
-            );
+            pedidoService.alterarQuantidade(id, itemId, quantidade);
+            flash.addFlashAttribute("sucesso", "Quantidade atualizada.");
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
+            flash.addFlashAttribute("erro", exception.getMessage());
         }
 
         return "redirect:/pedido/" + id;
     }
 
-    @PostMapping(
-            "/{id}/item/{itemId}/remover"
-    )
+    @PostMapping("/{id}/item/{itemId}/remover")
     public String removerItem(
             @PathVariable Long id,
             @PathVariable Long itemId,
@@ -239,29 +152,14 @@ public class PedidoController {
             RedirectAttributes flash
     ) {
         try {
-            Pedido pedido =
-                    pedidoService.buscarPorId(id);
+            Pedido pedido = pedidoService.buscarPorId(id);
+            controleAcesso.verificarAcesso(pedido, authentication);
 
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
-
-            pedidoService.removerItem(
-                    id,
-                    itemId
-            );
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Produto removido do pedido."
-            );
+            pedidoService.removerItem(id, itemId);
+            flash.addFlashAttribute("sucesso", "Produto removido do pedido.");
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
+            flash.addFlashAttribute("erro", exception.getMessage());
         }
 
         return "redirect:/pedido/" + id;
@@ -274,25 +172,14 @@ public class PedidoController {
             RedirectAttributes flash
     ) {
         try {
-            Pedido pedido =
-                    pedidoService.buscarPorId(id);
-
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
+            Pedido pedido = pedidoService.buscarPorId(id);
+            controleAcesso.verificarAcesso(pedido, authentication);
 
             pedidoService.confirmarPedido(id);
-
-            return "redirect:/pagamento/pedido/"
-                    + id;
+            return "redirect:/pagamento/pedido/" + id;
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
-
+            flash.addFlashAttribute("erro", exception.getMessage());
             return "redirect:/pedido/" + id;
         }
     }
@@ -304,79 +191,16 @@ public class PedidoController {
             RedirectAttributes flash
     ) {
         try {
-            Pedido pedido =
-                    pedidoService.buscarPorId(id);
-
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
+            Pedido pedido = pedidoService.buscarPorId(id);
+            controleAcesso.verificarAcesso(pedido, authentication);
 
             pedidoService.cancelarPendente(id);
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Pedido cancelado com sucesso."
-            );
-
+            flash.addFlashAttribute("sucesso", "Pedido cancelado com sucesso.");
             return "redirect:/pedido/meus";
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
-
+            flash.addFlashAttribute("erro", exception.getMessage());
             return "redirect:/pedido/" + id;
         }
-    }
-
-    private void verificarAcesso(
-            Pedido pedido,
-            Authentication authentication
-    ) {
-        boolean funcionario =
-                possuiPermissao(
-                        authentication,
-                        "ROLE_FUNCIONARIO"
-                );
-
-        boolean gerente =
-                possuiPermissao(
-                        authentication,
-                        "ROLE_GERENTE"
-                );
-
-        if (funcionario || gerente) {
-            return;
-        }
-
-        String emailPedido =
-                pedido.getUsuario().getEmail();
-
-        String emailLogado =
-                authentication.getName();
-
-        if (!emailPedido.equalsIgnoreCase(
-                emailLogado
-        )) {
-            throw new IllegalStateException(
-                    "Você não possui permissão para acessar este pedido."
-            );
-        }
-    }
-
-    private boolean possuiPermissao(
-            Authentication authentication,
-            String permissao
-    ) {
-        return authentication
-                .getAuthorities()
-                .stream()
-                .anyMatch(autoridade ->
-                        autoridade
-                                .getAuthority()
-                                .equals(permissao)
-                );
     }
 }

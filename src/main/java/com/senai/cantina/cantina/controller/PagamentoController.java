@@ -2,6 +2,14 @@ package com.senai.cantina.cantina.controller;
 
 import java.util.List;
 
+import com.senai.cantina.cantina.config.ControleAcesso;
+import com.senai.cantina.cantina.model.Pagamento;
+import com.senai.cantina.cantina.model.Pagamento.FormaPagamento;
+import com.senai.cantina.cantina.model.Pedido;
+import com.senai.cantina.cantina.model.Pedido.TipoPedido;
+import com.senai.cantina.cantina.service.PagamentoService;
+import com.senai.cantina.cantina.service.PedidoService;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,26 +20,22 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.senai.cantina.cantina.model.Pagamento;
-import com.senai.cantina.cantina.model.Pagamento.FormaPagamento;
-import com.senai.cantina.cantina.model.Pedido;
-import com.senai.cantina.cantina.model.Pedido.TipoPedido;
-import com.senai.cantina.cantina.service.PagamentoService;
-import com.senai.cantina.cantina.service.PedidoService;
-
 @Controller
 @RequestMapping("/pagamento")
 public class PagamentoController {
 
     private final PagamentoService pagamentoService;
     private final PedidoService pedidoService;
+    private final ControleAcesso controleAcesso;
 
     public PagamentoController(
             PagamentoService pagamentoService,
-            PedidoService pedidoService
+            PedidoService pedidoService,
+            ControleAcesso controleAcesso
     ) {
         this.pagamentoService = pagamentoService;
         this.pedidoService = pedidoService;
+        this.controleAcesso = controleAcesso;
     }
 
     @GetMapping("/pedido/{pedidoId}")
@@ -40,25 +44,11 @@ public class PagamentoController {
             Authentication authentication,
             Model model
     ) {
-        Pedido pedido
-                = pedidoService.buscarPorId(
-                        pedidoId
-                );
+        Pedido pedido = pedidoService.buscarPorId(pedidoId);
+        controleAcesso.verificarAcesso(pedido, authentication);
 
-        verificarAcesso(
-                pedido,
-                authentication
-        );
-
-        model.addAttribute(
-                "pedido",
-                pedido
-        );
-
-        model.addAttribute(
-                "formasPagamento",
-                obterFormasPagamento(pedido)
-        );
+        model.addAttribute("pedido", pedido);
+        model.addAttribute("formasPagamento", obterFormasPagamento(pedido));
 
         return "pagamento/formulario";
     }
@@ -71,39 +61,17 @@ public class PagamentoController {
             RedirectAttributes flash
     ) {
         try {
-            Pedido pedido
-                    = pedidoService.buscarPorId(
-                            pedidoId
-                    );
+            Pedido pedido = pedidoService.buscarPorId(pedidoId);
+            controleAcesso.verificarAcesso(pedido, authentication);
 
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
+            Pagamento pagamento = pagamentoService.iniciarPagamento(pedidoId, formaPagamento);
 
-            Pagamento pagamento
-                    = pagamentoService
-                            .iniciarPagamento(
-                                    pedidoId,
-                                    formaPagamento
-                            );
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Pagamento iniciado com sucesso."
-            );
-
-            return "redirect:/pagamento/"
-                    + pagamento.getId();
+            flash.addFlashAttribute("sucesso", "Pagamento iniciado com sucesso.");
+            return "redirect:/pagamento/" + pagamento.getId();
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
-
-            return "redirect:/pagamento/pedido/"
-                    + pedidoId;
+            flash.addFlashAttribute("erro", exception.getMessage());
+            return "redirect:/pagamento/pedido/" + pedidoId;
         }
     }
 
@@ -113,28 +81,12 @@ public class PagamentoController {
             Authentication authentication,
             Model model
     ) {
-        Pagamento pagamento
-                = pagamentoService.buscarPorId(id);
+        Pagamento pagamento = pagamentoService.buscarPorId(id);
+        Pedido pedido = pedidoService.buscarPorId(pagamento.getPedido().getId());
+        controleAcesso.verificarAcesso(pedido, authentication);
 
-        Pedido pedido
-                = pedidoService.buscarPorId(
-                        pagamento.getPedido().getId()
-                );
-
-        verificarAcesso(
-                pedido,
-                authentication
-        );
-
-        model.addAttribute(
-                "pagamento",
-                pagamento
-        );
-
-        model.addAttribute(
-                "pedido",
-                pedido
-        );
+        model.addAttribute("pagamento", pagamento);
+        model.addAttribute("pedido", pedido);
 
         return "pagamento/detalhes";
     }
@@ -145,31 +97,19 @@ public class PagamentoController {
             Authentication authentication,
             RedirectAttributes flash
     ) {
+        if (!controleAcesso.possuiPermissao(authentication, "ROLE_FUNCIONARIO")
+                && !controleAcesso.possuiPermissao(authentication, "ROLE_GERENTE")) {
 
-        if (!possuiPermissao(authentication, "ROLE_FUNCIONARIO")
-                && !possuiPermissao(authentication, "ROLE_GERENTE")) {
-
-            flash.addFlashAttribute(
-                    "erro",
-                    "Somente funcionários podem aprovar pagamentos."
-            );
-
+            flash.addFlashAttribute("erro", "Somente funcionários podem aprovar pagamentos.");
             return "redirect:/pagamento/" + id;
         }
 
         try {
             pagamentoService.aprovar(id);
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Pagamento aprovado! Código de retirada gerado."
-            );
+            flash.addFlashAttribute("sucesso", "Pagamento aprovado! Código de retirada gerado.");
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
+            flash.addFlashAttribute("erro", exception.getMessage());
         }
 
         return "redirect:/pagamento/" + id;
@@ -182,51 +122,24 @@ public class PagamentoController {
             RedirectAttributes flash
     ) {
         try {
-            Pagamento pagamento
-                    = pagamentoService.buscarPorId(id);
+            Pagamento pagamento = pagamentoService.buscarPorId(id);
+            Pedido pedido = pedidoService.buscarPorId(pagamento.getPedido().getId());
+            controleAcesso.verificarAcesso(pedido, authentication);
 
-            Pedido pedido
-                    = pedidoService.buscarPorId(
-                            pagamento
-                                    .getPedido()
-                                    .getId()
-                    );
+            pagamentoService.cancelarPendente(id);
 
-            verificarAcesso(
-                    pedido,
-                    authentication
-            );
-
-            pagamentoService.cancelarPendente(
-                    id
-            );
-
-            flash.addFlashAttribute(
-                    "sucesso",
-                    "Pagamento e pedido cancelados."
-            );
-
+            flash.addFlashAttribute("sucesso", "Pagamento e pedido cancelados.");
             return "redirect:/pedido/meus";
 
         } catch (Exception exception) {
-            flash.addFlashAttribute(
-                    "erro",
-                    exception.getMessage()
-            );
-
+            flash.addFlashAttribute("erro", exception.getMessage());
             return "redirect:/pagamento/" + id;
         }
     }
 
-    private List<FormaPagamento>
-            obterFormasPagamento(Pedido pedido) {
-
-        if (pedido.getTipoPedido()
-                == TipoPedido.RESERVA) {
-
-            return List.of(
-                    FormaPagamento.PIX
-            );
+    private List<FormaPagamento> obterFormasPagamento(Pedido pedido) {
+        if (pedido.getTipoPedido() == TipoPedido.RESERVA) {
+            return List.of(FormaPagamento.PIX);
         }
 
         return List.of(
@@ -234,54 +147,5 @@ public class PagamentoController {
                 FormaPagamento.DEBITO,
                 FormaPagamento.DINHEIRO
         );
-    }
-
-    private void verificarAcesso(
-            Pedido pedido,
-            Authentication authentication
-    ) {
-        boolean funcionario
-                = possuiPermissao(
-                        authentication,
-                        "ROLE_FUNCIONARIO"
-                );
-
-        boolean gerente
-                = possuiPermissao(
-                        authentication,
-                        "ROLE_GERENTE"
-                );
-
-        if (funcionario || gerente) {
-            return;
-        }
-
-        String emailPedido
-                = pedido.getUsuario().getEmail();
-
-        String emailLogado
-                = authentication.getName();
-
-        if (!emailPedido.equalsIgnoreCase(
-                emailLogado
-        )) {
-            throw new IllegalStateException(
-                    "Você não possui permissão para acessar este pagamento."
-            );
-        }
-    }
-
-    private boolean possuiPermissao(
-            Authentication authentication,
-            String permissao
-    ) {
-        return authentication
-                .getAuthorities()
-                .stream()
-                .anyMatch(autoridade
-                        -> autoridade
-                        .getAuthority()
-                        .equals(permissao)
-                );
     }
 }

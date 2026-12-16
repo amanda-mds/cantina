@@ -1,5 +1,6 @@
 package com.senai.cantina.cantina.config;
 
+import com.senai.cantina.cantina.exception.AcessoNegadoException;
 import com.senai.cantina.cantina.exception.RecursoNaoEncontradoException;
 import com.senai.cantina.cantina.exception.RegraNegocioException;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,16 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String tratarRegraNegocio(
             RegraNegocioException exception,
+            Model model
+    ) {
+        model.addAttribute("mensagemErro", exception.getMessage());
+        return "erro";
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String tratarAcessoNegado(
+            AcessoNegadoException exception,
             Model model
     ) {
         model.addAttribute("mensagemErro", exception.getMessage());

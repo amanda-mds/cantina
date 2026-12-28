@@ -2,6 +2,7 @@ package com.senai.cantina.cantina.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,52 +23,56 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                        "/",
-                        "/login",
-                        "/cadastro",
-                        "/cardapio",
-                        "/cardapio/**",
-                        "/css/**",
-                        "/js/**",
-                        "/images/**",
-                        "/assets/**",
-                        "/favicon.ico",
-                        "/error"
-                ).permitAll()
-                .requestMatchers("/gerente/**")
-                .hasRole("GERENTE")
-                .requestMatchers("/funcionario/**")
-                .hasAnyRole(
-                        "FUNCIONARIO",
-                        "GERENTE"
-                )
-                .requestMatchers("/pedido/**")
-                .hasAnyRole(
-                        "CLIENTE",
-                        "FUNCIONARIO",
-                        "GERENTE"
-                )
-                .requestMatchers("/pagamento/**")
-                .hasAnyRole(
-                        "CLIENTE",
-                        "FUNCIONARIO",
-                        "GERENTE"
-                )
-                .anyRequest()
-                .authenticated()
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/cadastro",
+                                "/cardapio",
+                                "/cardapio/**",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/assets/**",
+                                "/favicon.ico",
+                                "/error"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/produtos/**"
+                        ).permitAll()
+                        .requestMatchers("/gerente/**")
+                        .hasRole("GERENTE")
+                        .requestMatchers("/funcionario/**")
+                        .hasAnyRole(
+                                "FUNCIONARIO",
+                                "GERENTE"
+                        )
+                        .requestMatchers("/pedido/**")
+                        .hasAnyRole(
+                                "CLIENTE",
+                                "FUNCIONARIO",
+                                "GERENTE"
+                        )
+                        .requestMatchers("/pagamento/**")
+                        .hasAnyRole(
+                                "CLIENTE",
+                                "FUNCIONARIO",
+                                "GERENTE"
+                        )
+                        .anyRequest()
+                        .authenticated()
                 )
                 .formLogin(form -> form
-                .loginPage("/login")
-                .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/inicio", true)
-                .failureUrl("/login?erro")
-                .permitAll()
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/inicio", true)
+                        .failureUrl("/login?erro")
+                        .permitAll()
                 )
                 .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
-                .permitAll()
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
                 );
 
         return http.build();

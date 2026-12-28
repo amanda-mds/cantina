@@ -1,5 +1,7 @@
 # Sistema de Gerenciamento de Cantina
 
+[![CI](https://github.com/amanda-mds/cantina/actions/workflows/ci.yml/badge.svg)](https://github.com/amanda-mds/cantina/actions/workflows/ci.yml)
+
 Projeto acadêmico desenvolvido como trabalho de conclusão de curso no SENAI.
 
 O sistema simula o funcionamento de uma cantina, permitindo o gerenciamento de produtos, estoque, pedidos, pagamentos e retirada de pedidos, com diferentes níveis de acesso para clientes, funcionários e gerentes.
@@ -177,7 +179,7 @@ O projeto cria automaticamente um usuário gerente para facilitar os testes da a
 
 ```
 E-mail: gerente@appetite.com
-Senha: admin123
+Senha: a que você definir na variável de ambiente ADMIN_PASSWORD
 ```
 
 ## Sobre o projeto

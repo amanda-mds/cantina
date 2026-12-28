@@ -34,7 +34,10 @@ public class SecurityConfig {
                                 "/images/**",
                                 "/assets/**",
                                 "/favicon.ico",
-                                "/error"
+                                "/error",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,

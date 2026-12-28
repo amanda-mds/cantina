@@ -47,6 +47,7 @@ public interface PedidoRepository
             LocalDateTime fim
     );
 
+    @EntityGraph(attributePaths = {"usuario"})
     Optional<Pedido> findByCodigoRetirada(
             String codigoRetirada
     );

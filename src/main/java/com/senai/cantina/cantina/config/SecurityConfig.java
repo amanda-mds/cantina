@@ -2,8 +2,11 @@ package com.senai.cantina.cantina.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -16,11 +19,29 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    // Regras da API: login em cada pedido (HTTP Basic), sem sessão
     @Bean
-    public SecurityFilterChain filterChain(
-            HttpSecurity http
-    ) throws Exception {
+    @Order(1)
+    public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/api/**")
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/produtos/**").permitAll()
+                        .requestMatchers("/api/produtos/**").hasRole("GERENTE")
+                        .anyRequest().authenticated()
+                )
+                .httpBasic(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                );
 
+        return http.build();
+    }
+
+    // Regras das telas: login por formulário
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
@@ -39,31 +60,13 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/produtos/**"
-                        ).permitAll()
                         .requestMatchers("/gerente/**")
                         .hasRole("GERENTE")
                         .requestMatchers("/funcionario/**")
-                        .hasAnyRole(
-                                "FUNCIONARIO",
-                                "GERENTE"
-                        )
-                        .requestMatchers("/pedido/**")
-                        .hasAnyRole(
-                                "CLIENTE",
-                                "FUNCIONARIO",
-                                "GERENTE"
-                        )
-                        .requestMatchers("/pagamento/**")
-                        .hasAnyRole(
-                                "CLIENTE",
-                                "FUNCIONARIO",
-                                "GERENTE"
-                        )
-                        .anyRequest()
-                        .authenticated()
+                        .hasAnyRole("FUNCIONARIO", "GERENTE")
+                        .requestMatchers("/pedido/**", "/pagamento/**")
+                        .hasAnyRole("CLIENTE", "FUNCIONARIO", "GERENTE")
+                        .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")

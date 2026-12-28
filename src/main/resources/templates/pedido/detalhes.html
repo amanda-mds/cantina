@@ -2,102 +2,134 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Pedido</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pedido - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
+    <a class="voltar" th:href="@{/pedido/meus}">&larr; Meus pedidos</a>
+
+    <div class="titulo">
         <h1 th:text="${'Pedido #' + pedido.id}"></h1>
-
-        <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
-        <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
-
-        <p><strong>Status:</strong> <span th:text="${pedido.status.descricao}"></span></p>
-        <p><strong>Tipo:</strong> <span th:text="${pedido.tipoPedido.descricao}"></span></p>
-        <p><strong>Total:</strong>
-            <span th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 2)}"></span>
-        </p>
+        <span class="status" th:classappend="${'status-' + #strings.toLowerCase(pedido.status.name())}"
+              th:text="${pedido.status.descricao}"></span>
     </div>
 
-    <div class="card" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">
-        <h2>Adicionar produto</h2>
-        <form th:action="@{/pedido/{id}/item/adicionar(id=${pedido.id})}" method="post">
-            <label for="produtoId">Produto</label>
-            <select id="produtoId" name="produtoId" required>
-                <option value="" th:if="${#lists.size(produtos) > 1}">
-                    Selecione
-                </option>
+    <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
-                <option th:each="produto : ${produtos}"
-                        th:value="${produto.id}"
-                        th:text="${produto.nome + ' - R$ ' + #numbers.formatDecimal(produto.precoVenda, 1, 2)}"
-                        th:selected="${#lists.size(produtos) == 1}">
-                </option>
-            </select>
+    <ol class="andamento" th:if="${pedido.status.name() != 'CANCELADO'}">
+        <li th:classappend="${pedido.status.ordinal() >= 1} ? 'feito'">Pago</li>
+        <li th:classappend="${pedido.status.ordinal() >= 2} ? 'feito'">Em preparo</li>
+        <li th:classappend="${pedido.status.ordinal() >= 3} ? 'feito'">Pronto</li>
+        <li th:classappend="${pedido.status.ordinal() >= 4} ? 'feito'">Retirado</li>
+    </ol>
 
-            <label for="quantidade">Quantidade</label>
-            <input id="quantidade" name="quantidade" type="number" min="1" value="1" required>
+    <div class="duas-colunas" th:with="editavel=${pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">
+        <div>
+            <div class="card" th:if="${editavel}">
+                <h2>Adicionar produto</h2>
+                <form class="filtros" style="margin: 0"
+                      th:action="@{/pedido/{id}/item/adicionar(id=${pedido.id})}" method="post">
+                    <div>
+                        <label for="produtoId">Produto</label>
+                        <select id="produtoId" name="produtoId" required>
+                            <option value="" th:if="${#lists.size(produtos) > 1}">Selecione</option>
+                            <option th:each="produto : ${produtos}"
+                                    th:value="${produto.id}"
+                                    th:text="${produto.nome + ' - R$ ' + #numbers.formatDecimal(produto.precoVenda, 1, 'POINT', 2, 'COMMA')}"
+                                    th:selected="${#lists.size(produtos) == 1}">
+                            </option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="quantidade">Quantidade</label>
+                        <input id="quantidade" name="quantidade" type="number" min="1" value="1" required>
+                    </div>
+                    <button type="submit">Adicionar</button>
+                </form>
+            </div>
 
-            <button type="submit">Adicionar</button>
-        </form>
-    </div>
+            <div class="card">
+                <h2>Itens</h2>
+                <p class="muted" th:if="${#lists.isEmpty(pedido.itens)}">Nenhum produto no pedido ainda.</p>
 
-    <div class="card">
-        <h2>Itens</h2>
-
-        <table>
-            <thead>
-            <tr>
-                <th>Produto</th>
-                <th>Quantidade</th>
-                <th>Preço</th>
-                <th>Subtotal</th>
-                <th th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">Ações</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="item : ${pedido.itens}">
-                <td th:text="${item.produto.nome}"></td>
-                <td th:text="${item.quantidade}"></td>
-                <td th:text="${'R$ ' + #numbers.formatDecimal(item.precoUnitario, 1, 2)}"></td>
-                <td th:text="${'R$ ' + #numbers.formatDecimal(item.subtotal, 1, 2)}"></td>
-                <td th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">
-                    <form class="inline-form"
-                          th:action="@{/pedido/{id}/item/{itemId}/quantidade(id=${pedido.id}, itemId=${item.id})}"
-                          method="post">
-                        <input name="quantidade" type="number" min="1" th:value="${item.quantidade}">
-                        <button type="submit">Atualizar</button>
-                    </form>
-
-                    <form class="inline-form"
-                          th:action="@{/pedido/{id}/item/{itemId}/remover(id=${pedido.id}, itemId=${item.id})}"
-                          method="post">
-                        <button class="btn-danger" type="submit">Remover</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-        <div class="actions" th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">
-            <form th:action="@{/pedido/{id}/confirmar(id=${pedido.id})}" method="post">
-                <button type="submit">Confirmar pedido</button>
-            </form>
-
-            <form th:action="@{/pedido/{id}/cancelar(id=${pedido.id})}" method="post">
-                <button class="btn-danger" type="submit">Cancelar pedido</button>
-            </form>
+                <div class="tabela" th:unless="${#lists.isEmpty(pedido.itens)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Preço</th>
+                            <th>Quantidade</th>
+                            <th>Subtotal</th>
+                            <th th:if="${editavel}"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${pedido.itens}">
+                            <td th:text="${item.produto.nome}"></td>
+                            <td class="numero" th:text="${'R$ ' + #numbers.formatDecimal(item.precoUnitario, 1, 'POINT', 2, 'COMMA')}"></td>
+                            <td>
+                                <span th:unless="${editavel}" th:text="${item.quantidade}"></span>
+                                <form class="inline-form" th:if="${editavel}"
+                                      th:action="@{/pedido/{id}/item/{itemId}/quantidade(id=${pedido.id}, itemId=${item.id})}"
+                                      method="post">
+                                    <input name="quantidade" type="number" min="1" aria-label="Quantidade"
+                                           th:value="${item.quantidade}">
+                                    <button class="btn-light btn-pequeno" type="submit">Atualizar</button>
+                                </form>
+                            </td>
+                            <td class="numero" th:text="${'R$ ' + #numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}"></td>
+                            <td th:if="${editavel}">
+                                <form class="inline-form"
+                                      th:action="@{/pedido/{id}/item/{itemId}/remover(id=${pedido.id}, itemId=${item.id})}"
+                                      method="post">
+                                    <button class="btn-danger btn-pequeno" type="submit">Remover</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
-        <div class="actions">
-            <a class="btn btn-light" th:href="@{/pedido/meus}">Meus pedidos</a>
+        <div>
+            <div class="codigo" th:if="${pedido.codigoRetirada != null}">
+                Código de retirada
+                <strong th:text="${pedido.codigoRetirada}"></strong>
+            </div>
+
+            <div class="card">
+                <h2>Resumo</h2>
+                <dl class="dados">
+                    <dt>Tipo</dt>
+                    <dd th:text="${pedido.tipoPedido.descricao}"></dd>
+                    <dt th:if="${pedido.horarioRetirada != null}">Retirada</dt>
+                    <dd th:if="${pedido.horarioRetirada != null}"
+                        th:text="${#temporals.format(pedido.horarioRetirada, 'dd/MM/yyyy HH:mm')}"></dd>
+                    <dt th:if="${!#strings.isEmpty(pedido.observacao)}">Observação</dt>
+                    <dd th:if="${!#strings.isEmpty(pedido.observacao)}" th:text="${pedido.observacao}"></dd>
+                </dl>
+                <div class="total">
+                    Total
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 'POINT', 2, 'COMMA')}"></strong>
+                </div>
+
+                <form th:if="${editavel}" th:action="@{/pedido/{id}/confirmar(id=${pedido.id})}" method="post">
+                    <button class="btn-largo" type="submit">Confirmar pedido</button>
+                </form>
+                <form th:if="${editavel}" th:action="@{/pedido/{id}/cancelar(id=${pedido.id})}" method="post">
+                    <button class="btn-danger btn-largo" type="submit">Cancelar pedido</button>
+                </form>
+            </div>
         </div>
     </div>
 </main>
+
 </body>
 </html>

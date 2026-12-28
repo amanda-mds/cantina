@@ -2,23 +2,35 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Meus pedidos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meus pedidos - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
+    <div class="titulo">
         <h1>Meus pedidos</h1>
-        <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
+        <a class="btn" th:href="@{/pedido/novo}">Novo pedido</a>
+    </div>
 
+    <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
+
+    <div class="card vazio" th:if="${#lists.isEmpty(pedidos)}">
+        <img th:src="@{/images/categorias/lanche.svg}" alt="">
+        <h2>Você ainda não fez nenhum pedido</h2>
+        <div class="actions">
+            <a class="btn btn-light" th:href="@{/cardapio}">Ver cardápio</a>
+        </div>
+    </div>
+
+    <div class="card tabela" th:unless="${#lists.isEmpty(pedidos)}">
         <table>
             <thead>
             <tr>
-                <th>ID</th>
+                <th>Pedido</th>
                 <th>Data</th>
                 <th>Tipo</th>
                 <th>Status</th>
@@ -28,21 +40,18 @@
             </thead>
             <tbody>
             <tr th:each="pedido : ${pedidos}">
-                <td th:text="${pedido.id}"></td>
-                <td th:text="${#temporals.format(pedido.dataHoraPedido, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${'#' + pedido.id}"></td>
+                <td class="numero" th:text="${#temporals.format(pedido.dataHoraPedido, 'dd/MM/yyyy HH:mm')}"></td>
                 <td th:text="${pedido.tipoPedido.descricao}"></td>
-                <td th:text="${pedido.status.descricao}"></td>
-                <td th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 2)}"></td>
-                <td><a class="btn" th:href="@{/pedido/{id}(id=${pedido.id})}">Abrir</a></td>
+                <td><span class="status" th:classappend="${'status-' + #strings.toLowerCase(pedido.status.name())}"
+              th:text="${pedido.status.descricao}"></span></td>
+                <td class="numero" th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td><a class="btn btn-light btn-pequeno" th:href="@{/pedido/{id}(id=${pedido.id})}">Abrir</a></td>
             </tr>
             </tbody>
         </table>
-
-        <div class="actions">
-            <a class="btn" th:href="@{/pedido/novo}">Novo pedido</a>
-            <a class="btn btn-light" th:href="@{/cardapio}">Cardápio</a>
-        </div>
     </div>
 </main>
+
 </body>
 </html>

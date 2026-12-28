@@ -1,21 +1,81 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>APPetite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Início - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
-<body><header th:replace="~{fragments/header :: header}"></header>
-<main>
-    <div class="card">
-        <h1>Cantina APPetite</h1>
-        <p>Sistema de pedidos, pagamentos e controle de estoque.</p>
-        <div class="actions">
-            <a class="btn" th:href="@{/cardapio}">Ver cardápio</a>
-            <a class="btn btn-secondary" th:href="@{/login}">Entrar</a>
+<body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+<section class="capa">
+    <div class="wrap">
+        <div>
+            <h1>Peça na cantina sem pegar fila</h1>
+            <p>Escolha no cardápio, marque o horário e retire com o seu código.</p>
+            <div class="actions">
+                <a class="btn" th:href="@{/cardapio}">Ver cardápio</a>
+                <a class="btn btn-contorno" sec:authorize="isAnonymous()" th:href="@{/cadastro}">Criar conta</a>
+            </div>
+        </div>
+
+        <div class="capa-imagem">
+            <img class="lado" th:src="@{/images/categorias/salgado.svg}" alt="">
+            <img class="principal" th:src="@{/images/categorias/lanche.svg}" alt="">
+            <img class="lado" th:src="@{/images/categorias/bebida.svg}" alt="">
         </div>
     </div>
+</section>
+
+<main>
+    <h2>O que você quer comer?</h2>
+    <div class="categorias">
+        <a class="cor-lanche" th:href="@{/cardapio(categoria='LANCHE')}">
+            <img th:src="@{/images/categorias/lanche.svg}" alt="">
+            Lanches
+        </a>
+        <a class="cor-salgado" th:href="@{/cardapio(categoria='SALGADO')}">
+            <img th:src="@{/images/categorias/salgado.svg}" alt="">
+            Salgados
+        </a>
+        <a class="cor-snack" th:href="@{/cardapio(categoria='SNACK')}">
+            <img th:src="@{/images/categorias/snack.svg}" alt="">
+            Snacks e porções
+        </a>
+        <a class="cor-bebida" th:href="@{/cardapio(categoria='BEBIDA')}">
+            <img th:src="@{/images/categorias/bebida.svg}" alt="">
+            Bebidas
+        </a>
+        <a class="cor-sobremesa" th:href="@{/cardapio(categoria='SOBREMESA')}">
+            <img th:src="@{/images/categorias/sobremesa.svg}" alt="">
+            Sobremesas
+        </a>
+        <a class="cor-adicional" th:href="@{/cardapio(categoria='ADICIONAL')}">
+            <img th:src="@{/images/categorias/adicional.svg}" alt="">
+            Adicionais
+        </a>
+    </div>
+
+    <h2>Como funciona</h2>
+    <ol class="passos grid grid-3">
+        <li>
+            <h3>Monte o pedido</h3>
+            <p>Escolha os produtos e o horário de retirada.</p>
+        </li>
+        <li>
+            <h3>Pague</h3>
+            <p>Pix na reserva; cartão ou dinheiro no balcão.</p>
+        </li>
+        <li>
+            <h3>Retire com o código</h3>
+            <p>Mostre o código no balcão e pegue seu pedido pronto.</p>
+        </li>
+    </ol>
 </main>
+
 </body>
 </html>

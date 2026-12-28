@@ -2,38 +2,40 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Login - APPetite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main class="auth">
-    <div class="card">
+    <div class="auth-lado">
+        <h2>Seu lanche pronto na hora do intervalo</h2>
+        <img th:src="@{/images/categorias/lanche.svg}" alt="">
+    </div>
+
+    <div class="auth-form">
         <h1>Entrar</h1>
-        <div class="alert alert-error" th:if="${param.erro}">
-            Usuário ou senha inválidos.
-        </div>
-        <div class="alert alert-success" th:if="${param.logout}">
-            Você saiu do sistema.
-        </div>
+
+        <div class="alert alert-error" th:if="${param.erro}">Usuário ou senha inválidos.</div>
+        <div class="alert alert-success" th:if="${param.logout}">Você saiu do sistema.</div>
         <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
 
         <form th:action="@{/login}" method="post">
             <label for="username">Nome ou e-mail</label>
-            <input id="username" name="username" type="text" required>
+            <input id="username" name="username" type="text" autocomplete="username" required>
 
             <label for="password">Senha</label>
-            <input id="password" name="password" type="password" required>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-            <button type="submit">Entrar</button>
+            <button class="btn-largo" type="submit">Entrar</button>
         </form>
 
-        <p><a th:href="@{/cadastro}">Criar conta</a></p>
-        <p><a th:href="@{/}">Voltar</a></p>
+        <p>Ainda não tem conta? <a th:href="@{/cadastro}">Criar conta</a></p>
     </div>
 </main>
+
 </body>
 </html>

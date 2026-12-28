@@ -1,54 +1,66 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cardápio - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
-    <header th:replace="~{fragments/header :: header}"></header>
 
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
-        <h1>Cardápio</h1>
+    <h1>Cardápio</h1>
 
-        <form method="get" th:action="@{/cardapio}" class="grid grid-2">
-            <div>
-                <label for="nome">Buscar por nome</label>
-                <input id="nome" name="nome" th:value="${filtroNome}" type="text">
-            </div>
+    <form class="busca" method="get" th:action="@{/cardapio}">
+        <input type="hidden" name="categoria" th:if="${filtroCategoria != null}" th:value="${filtroCategoria}">
+        <input name="nome" type="search" th:value="${filtroNome}"
+               placeholder="Buscar produto" aria-label="Buscar produto">
+        <button type="submit">Buscar</button>
+    </form>
 
-            <div>
-                <label for="categoria">Categoria</label>
-                <select id="categoria" name="categoria">
-                    <option value="">Todas</option>
-                    <option th:each="categoria : ${categorias}"
-                            th:value="${categoria}"
-                            th:text="${categoria.descricao}"
-                            th:selected="${categoria == filtroCategoria}">
-                    </option>
-                </select>
-            </div>
+    <nav class="chips" aria-label="Categorias">
+        <a th:href="@{/cardapio(nome=${filtroNome})}"
+           th:classappend="${filtroCategoria == null} ? 'ativo'">Todos</a>
+        <a th:each="categoria : ${categorias}"
+           th:href="@{/cardapio(categoria=${categoria}, nome=${filtroNome})}"
+           th:classappend="${categoria == filtroCategoria} ? 'ativo'"
+           th:text="${categoria.descricao}"></a>
+    </nav>
 
-            <div>
-                <button type="submit">Filtrar</button>
+    <div class="produtos">
+        <a class="produto" th:each="produto : ${produtos}"
+           th:classappend="${produto.estoqueAtual == 0} ? 'esgotado'"
+           th:href="@{/cardapio/{id}(id=${produto.id})}">
+            <div class="produto-foto" th:classappend="${'cor-' + #strings.toLowerCase(produto.categoria.name())}">
+                <img th:src="@{/images/categorias/{c}.svg(c=${#strings.toLowerCase(produto.categoria.name())})}" alt="">
             </div>
-        </form>
+            <div class="produto-texto">
+                <h3 th:text="${produto.nome}"></h3>
+                <p th:text="${produto.descricao}"></p>
+                <div class="produto-rodape">
+                    <span class="price" th:text="${'R$ ' + #numbers.formatDecimal(produto.precoVenda, 1, 'POINT', 2, 'COMMA')}"></span>
+                    <span class="status" th:if="${produto.estoqueAtual == 0}">Esgotado</span>
+                    <span class="status status-pendente"
+                          th:if="${produto.estoqueAtual > 0 and produto.estoqueAtual <= produto.estoqueMinimo}">Últimas unidades</span>
+                </div>
+            </div>
+        </a>
     </div>
 
-    <div class="grid grid-3">
-        <div class="card" th:each="produto : ${produtos}">
-            <h3 th:text="${produto.nome}"></h3>
-            <p class="muted" th:text="${produto.categoria.descricao}"></p>
-            <p th:text="${produto.descricao}"></p>
-            <p class="price"
-               th:text="${'R$ ' + #numbers.formatDecimal(produto.precoVenda, 1, 2)}"></p>
-            <p th:text="${'Estoque: ' + produto.estoqueAtual}"></p>
-            <a class="btn" th:href="@{/cardapio/{id}(id=${produto.id})}">Detalhes</a>
+    <div class="card vazio" th:if="${#lists.isEmpty(produtos)}">
+        <img th:src="@{/images/categorias/outros.svg}" alt="">
+        <h2>Nenhum produto encontrado</h2>
+        <p class="muted">Tente outra busca ou veja todas as categorias.</p>
+        <div class="actions">
+            <a class="btn btn-light" th:href="@{/cardapio}">Ver tudo</a>
+            <a class="btn" sec:authorize="hasRole('GERENTE')" th:href="@{/gerente/produtos/novo}">Cadastrar produto</a>
         </div>
     </div>
 </main>
+
 </body>
 </html>

@@ -2,89 +2,99 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Estoque</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estoque - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
-        <h1 th:text="${'Estoque - ' + produto.nome}"></h1>
+    <a class="voltar" th:href="@{/gerente/produtos}">&larr; Produtos</a>
+    <h1 th:text="${'Estoque: ' + produto.nome}"></h1>
 
-        <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
-        <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
+    <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
-        <p><strong>Saldo atual:</strong> <span th:text="${produto.estoqueAtual}"></span></p>
-        <p><strong>Estoque mínimo:</strong> <span th:text="${produto.estoqueMinimo}"></span></p>
+    <div class="grid grid-2">
+        <div class="card">
+            <h3>Saldo atual</h3>
+            <div class="stat" th:text="${produto.estoqueAtual}"></div>
+        </div>
+        <div class="card">
+            <h3>Estoque mínimo</h3>
+            <div class="stat" th:text="${produto.estoqueMinimo}"></div>
+        </div>
     </div>
 
     <div class="grid grid-3">
         <div class="card">
             <h2>Entrada</h2>
             <form th:action="@{/gerente/estoque/{id}/entrada(id=${produto.id})}" method="post">
-                <label>Quantidade</label>
-                <input name="quantidade" type="number" min="1" required>
-                <label>Observação</label>
-                <textarea name="observacao"></textarea>
-                <button type="submit">Registrar entrada</button>
+                <label for="entrada-valor">Quantidade</label>
+                <input id="entrada-valor" name="quantidade" type="number" min="1" required>
+                <label for="entrada-observacao">Observação</label>
+                <textarea id="entrada-observacao" name="observacao" maxlength="500"></textarea>
+                <button class="btn-largo" type="submit">Registrar entrada</button>
             </form>
         </div>
 
         <div class="card">
             <h2>Perda</h2>
             <form th:action="@{/gerente/estoque/{id}/perda(id=${produto.id})}" method="post">
-                <label>Quantidade</label>
-                <input name="quantidade" type="number" min="1" required>
-                <label>Observação</label>
-                <textarea name="observacao"></textarea>
-                <button type="submit">Registrar perda</button>
+                <label for="perda-valor">Quantidade</label>
+                <input id="perda-valor" name="quantidade" type="number" min="1" required>
+                <label for="perda-observacao">Observação</label>
+                <textarea id="perda-observacao" name="observacao" maxlength="500"></textarea>
+                <button class="btn-largo" type="submit">Registrar perda</button>
             </form>
         </div>
 
         <div class="card">
             <h2>Ajuste</h2>
             <form th:action="@{/gerente/estoque/{id}/ajuste(id=${produto.id})}" method="post">
-                <label>Novo saldo</label>
-                <input name="novoSaldo" type="number" min="0" required>
-                <label>Observação</label>
-                <textarea name="observacao"></textarea>
-                <button type="submit">Ajustar estoque</button>
+                <label for="ajuste-valor">Novo saldo</label>
+                <input id="ajuste-valor" name="novoSaldo" type="number" min="0" required>
+                <label for="ajuste-observacao">Observação</label>
+                <textarea id="ajuste-observacao" name="observacao" maxlength="500"></textarea>
+                <button class="btn-largo" type="submit">Ajustar estoque</button>
             </form>
         </div>
     </div>
 
     <div class="card">
         <h2>Movimentações</h2>
-        <table>
-            <thead>
-            <tr>
-                <th>Data</th>
-                <th>Tipo</th>
-                <th>Motivo</th>
-                <th>Qtd.</th>
-                <th>Antes</th>
-                <th>Depois</th>
-                <th>Observação</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="mov : ${movimentacoes}">
-                <td th:text="${#temporals.format(mov.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                <td th:text="${mov.tipo.descricao}"></td>
-                <td th:text="${mov.motivo.descricao}"></td>
-                <td th:text="${mov.quantidade}"></td>
-                <td th:text="${mov.saldoAnterior}"></td>
-                <td th:text="${mov.saldoAtual}"></td>
-                <td th:text="${mov.observacao}"></td>
-            </tr>
-            </tbody>
-        </table>
+        <p class="muted" th:if="${#lists.isEmpty(movimentacoes)}">Nenhuma movimentação registrada.</p>
 
-        <p><a th:href="@{/gerente/produtos}">Voltar aos produtos</a></p>
+        <div class="tabela" th:unless="${#lists.isEmpty(movimentacoes)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Motivo</th>
+                    <th>Qtd.</th>
+                    <th>Antes</th>
+                    <th>Depois</th>
+                    <th>Observação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="mov : ${movimentacoes}">
+                    <td class="numero" th:text="${#temporals.format(mov.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${mov.tipo.descricao}"></td>
+                    <td th:text="${mov.motivo.descricao}"></td>
+                    <td th:text="${mov.quantidade}"></td>
+                    <td th:text="${mov.saldoAnterior}"></td>
+                    <td th:text="${mov.saldoAtual}"></td>
+                    <td th:text="${mov.observacao}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </main>
+
 </body>
 </html>

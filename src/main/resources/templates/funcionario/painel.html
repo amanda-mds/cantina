@@ -2,51 +2,58 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Painel do funcionário</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pedidos - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
+
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
-        <h1>Pedidos</h1>
+    <h1>Pedidos</h1>
 
-        <form method="get" th:action="@{/funcionario}" class="grid grid-2">
-            <div>
-                <label>Status</label>
-                <select name="status">
-                    <option value="">Todos</option>
-                    <option th:each="status : ${statusList}"
-                            th:value="${status}"
-                            th:text="${status.descricao}"
-                            th:selected="${status == filtroStatus}">
-                    </option>
-                </select>
-            </div>
+    <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
-            <div>
-                <label>Tipo</label>
-                <select name="tipoPedido">
-                    <option value="">Todos</option>
-                    <option th:each="tipo : ${tiposPedido}"
-                            th:value="${tipo}"
-                            th:text="${tipo.descricao}"
-                            th:selected="${tipo == filtroTipo}">
-                    </option>
-                </select>
-            </div>
+    <form class="filtros" method="get" th:action="@{/funcionario}">
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">Todos</option>
+                <option th:each="status : ${statusList}"
+                        th:value="${status}"
+                        th:text="${status.descricao}"
+                        th:selected="${status == filtroStatus}">
+                </option>
+            </select>
+        </div>
 
-            <button type="submit">Filtrar</button>
-        </form>
+        <div>
+            <label for="tipoPedido">Tipo</label>
+            <select id="tipoPedido" name="tipoPedido">
+                <option value="">Todos</option>
+                <option th:each="tipo : ${tiposPedido}"
+                        th:value="${tipo}"
+                        th:text="${tipo.descricao}"
+                        th:selected="${tipo == filtroTipo}">
+                </option>
+            </select>
+        </div>
+
+        <button type="submit">Filtrar</button>
+    </form>
+
+    <div class="card vazio" th:if="${#lists.isEmpty(pedidos)}">
+        <h2>Nenhum pedido por aqui</h2>
+        <p class="muted">Os pedidos dos clientes aparecem nesta tela.</p>
     </div>
 
-    <div class="card">
+    <div class="card tabela" th:unless="${#lists.isEmpty(pedidos)}">
         <table>
             <thead>
             <tr>
-                <th>ID</th>
+                <th>Pedido</th>
                 <th>Cliente</th>
                 <th>Tipo</th>
                 <th>Status</th>
@@ -56,16 +63,18 @@
             </thead>
             <tbody>
             <tr th:each="pedido : ${pedidos}">
-                <td th:text="${pedido.id}"></td>
+                <td th:text="${'#' + pedido.id}"></td>
                 <td th:text="${pedido.usuario.nome}"></td>
                 <td th:text="${pedido.tipoPedido.descricao}"></td>
-                <td th:text="${pedido.status.descricao}"></td>
-                <td th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 2)}"></td>
-                <td><a class="btn" th:href="@{/funcionario/pedido/{id}(id=${pedido.id})}">Abrir</a></td>
+                <td><span class="status" th:classappend="${'status-' + #strings.toLowerCase(pedido.status.name())}"
+              th:text="${pedido.status.descricao}"></span></td>
+                <td class="numero" th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td><a class="btn btn-light btn-pequeno" th:href="@{/funcionario/pedido/{id}(id=${pedido.id})}">Abrir</a></td>
             </tr>
             </tbody>
         </table>
     </div>
 </main>
+
 </body>
 </html>

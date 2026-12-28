@@ -1,47 +1,64 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Detalhes do pagamento</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagamento - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
-        <h1 th:text="${'Pagamento #' + pagamento.id}"></h1>
+    <div class="estreito">
+        <a class="voltar" th:href="@{/pedido/{id}(id=${pedido.id})}">&larr; Voltar ao pedido</a>
+
+        <div class="titulo">
+            <h1 th:text="${'Pagamento #' + pagamento.id}"></h1>
+            <span class="status" th:classappend="${'status-' + #strings.toLowerCase(pagamento.status.name())}"
+              th:text="${pagamento.status.descricao}"></span>
+        </div>
 
         <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
         <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
-        <p><strong>Status:</strong> <span th:text="${pagamento.status.descricao}"></span></p>
-        <p><strong>Forma:</strong> <span th:text="${pagamento.formaPagamento.descricao}"></span></p>
-        <p><strong>Valor:</strong>
-            <span th:text="${'R$ ' + #numbers.formatDecimal(pagamento.valor, 1, 2)}"></span>
-        </p>
-        <p><strong>Código da transação:</strong>
-            <span th:text="${pagamento.codigoTransacao}"></span>
-        </p>
-        <p th:if="${pedido.codigoRetirada}">
-            <strong>Código de retirada:</strong>
-            <span th:text="${pedido.codigoRetirada}"></span>
-        </p>
-
-        <div class="actions" th:if="${pagamento.status.name() == 'PENDENTE'}">
-            <form th:action="@{/pagamento/{id}/aprovar(id=${pagamento.id})}" method="post">
-                <button type="submit">Aprovar pagamento</button>
-            </form>
-
-            <form th:action="@{/pagamento/{id}/cancelar(id=${pagamento.id})}" method="post">
-                <button class="btn-danger" type="submit">Cancelar</button>
-            </form>
+        <div class="codigo" th:if="${pedido.codigoRetirada}">
+            Código de retirada
+            <strong th:text="${pedido.codigoRetirada}"></strong>
         </div>
 
-        <p><a th:href="@{/pedido/meus}">Voltar aos pedidos</a></p>
+        <div class="card">
+            <dl class="dados">
+                <dt>Forma</dt>
+                <dd th:text="${pagamento.formaPagamento.descricao}"></dd>
+                <dt>Código da transação</dt>
+                <dd th:text="${pagamento.codigoTransacao}"></dd>
+            </dl>
+            <div class="total">
+                Valor
+                <strong th:text="${'R$ ' + #numbers.formatDecimal(pagamento.valor, 1, 'POINT', 2, 'COMMA')}"></strong>
+            </div>
+
+            <div class="actions" th:if="${pagamento.status.name() == 'PENDENTE'}">
+                <form sec:authorize="hasAnyRole('FUNCIONARIO', 'GERENTE')"
+                      th:action="@{/pagamento/{id}/aprovar(id=${pagamento.id})}" method="post">
+                    <button type="submit">Aprovar pagamento</button>
+                </form>
+
+                <form th:action="@{/pagamento/{id}/cancelar(id=${pagamento.id})}" method="post">
+                    <button class="btn-danger" type="submit">Cancelar pagamento e pedido</button>
+                </form>
+            </div>
+
+            <p class="muted" sec:authorize="hasRole('CLIENTE')" th:if="${pagamento.status.name() == 'PENDENTE'}">
+                Aguardando a cantina confirmar o pagamento.
+            </p>
+        </div>
     </div>
 </main>
+
 </body>
 </html>

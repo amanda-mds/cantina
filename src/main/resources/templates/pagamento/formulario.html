@@ -2,37 +2,43 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Pagamento</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagamento - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <div class="card">
+    <div class="estreito">
+        <a class="voltar" th:href="@{/pedido/{id}(id=${pedido.id})}">&larr; Voltar ao pedido</a>
         <h1>Pagamento</h1>
 
         <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
-        <p th:text="${'Pedido #' + pedido.id}"></p>
-        <p class="price"
-           th:text="${'Total: R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 2)}"></p>
+        <div class="card">
+            <h2 th:text="${'Pedido #' + pedido.id}"></h2>
+            <div class="total">
+                Total
+                <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 'POINT', 2, 'COMMA')}"></strong>
+            </div>
 
-        <form th:action="@{/pagamento/pedido/{id}(id=${pedido.id})}" method="post">
-            <label for="formaPagamento">Forma de pagamento</label>
-            <select id="formaPagamento" name="formaPagamento" required>
-                <option value="">Selecione</option>
-                <option th:each="forma : ${formasPagamento}"
-                        th:value="${forma}"
-                        th:text="${forma.descricao}">
-                </option>
-            </select>
+            <form th:action="@{/pagamento/pedido/{id}(id=${pedido.id})}" method="post">
+                <label for="formaPagamento">Forma de pagamento</label>
+                <select id="formaPagamento" name="formaPagamento" required>
+                    <option value="">Selecione</option>
+                    <option th:each="forma : ${formasPagamento}"
+                            th:value="${forma}"
+                            th:text="${forma.descricao}">
+                    </option>
+                </select>
 
-            <button type="submit">Iniciar pagamento</button>
-        </form>
+                <button class="btn-largo" type="submit">Iniciar pagamento</button>
+            </form>
+        </div>
     </div>
 </main>
+
 </body>
 </html>

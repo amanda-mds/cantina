@@ -1,61 +1,68 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Painel do Gerente</title>
+    <title>Painel do gerente - APPetite</title>
     <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
-
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-
-    <div class="card">
-        <h1>Painel do Gerente</h1>
-        <p>Bem-vindo ao gerenciamento da cantina.</p>
+    <div class="titulo">
+        <h1>Painel do gerente</h1>
+        <a class="btn" th:href="@{/gerente/produtos/novo}">Novo produto</a>
     </div>
 
     <div class="grid grid-3">
-
         <div class="card">
-            <h2>Produtos</h2>
+            <h3>Produtos</h3>
             <div class="stat" th:text="${quantidadeProdutos}">0</div>
+            <a th:href="@{/gerente/produtos}">Gerenciar produtos</a>
         </div>
 
         <div class="card">
-            <h2>Pedidos</h2>
+            <h3>Pedidos</h3>
             <div class="stat" th:text="${quantidadePedidos}">0</div>
+            <a th:href="@{/funcionario}">Ver pedidos</a>
         </div>
 
         <div class="card">
-            <h2>Usuários</h2>
+            <h3>Usuários</h3>
             <div class="stat" th:text="${quantidadeUsuarios}">0</div>
+            <a th:href="@{/gerente/usuarios}">Gerenciar usuários</a>
         </div>
-
     </div>
 
     <div class="card">
-        <h2>Acessos rápidos</h2>
+        <h2>Estoque baixo</h2>
+        <p class="muted" th:if="${#lists.isEmpty(produtosEstoqueBaixo)}">
+            Nenhum produto abaixo do estoque mínimo.
+        </p>
 
-        <div class="actions">
-            <a class="btn" th:href="@{/gerente/produtos}">
-                Gerenciar produtos
-            </a>
-
-            <a class="btn btn-secondary" th:href="@{/gerente/usuarios}">
-                Gerenciar usuários
-            </a>
-
-            <a class="btn" th:href="@{/funcionario}">
-                Ver pedidos
-            </a>
+        <div class="tabela" th:unless="${#lists.isEmpty(produtosEstoqueBaixo)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Estoque atual</th>
+                    <th>Estoque mínimo</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="produto : ${produtosEstoqueBaixo}">
+                    <td th:text="${produto.nome}"></td>
+                    <td th:text="${produto.estoqueAtual}"></td>
+                    <td th:text="${produto.estoqueMinimo}"></td>
+                    <td><a class="btn btn-light btn-pequeno" th:href="@{/gerente/estoque/{id}(id=${produto.id})}">Repor</a></td>
+                </tr>
+                </tbody>
+            </table>
         </div>
     </div>
-
 </main>
 
 </body>

@@ -1,251 +1,123 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Detalhes do Pedido</title>
-
-    <link rel="stylesheet"
-          th:href="@{/css/estilo.css}">
+    <title>Pedido - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
-
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main>
+    <a class="voltar" th:href="@{/funcionario}">&larr; Pedidos</a>
 
-    <div class="card">
-
-        <h1 th:text="${'Pedido #' + pedido.id}">
-            Pedido
-        </h1>
-
-        <div class="alert alert-success"
-             th:if="${sucesso}"
-             th:text="${sucesso}">
-        </div>
-
-        <div class="alert alert-error"
-             th:if="${erro}"
-             th:text="${erro}">
-        </div>
-
-        <p>
-            <strong>Cliente:</strong>
-
-            <span th:text="${pedido.usuario.nome}">
-                Cliente
-            </span>
-        </p>
-
-        <p>
-            <strong>Status:</strong>
-
-            <span th:text="${pedido.status.descricao}">
-                Status
-            </span>
-        </p>
-
-        <p>
-            <strong>Tipo:</strong>
-
-            <span th:text="${pedido.tipoPedido.descricao}">
-                Tipo
-            </span>
-        </p>
-
-        <p th:if="${pedido.codigoRetirada != null}">
-            <strong>Código de retirada:</strong>
-
-            <span th:text="${pedido.codigoRetirada}">
-            </span>
-        </p>
-
+    <div class="titulo">
+        <h1 th:text="${'Pedido #' + pedido.id}"></h1>
+        <span class="status" th:classappend="${'status-' + #strings.toLowerCase(pedido.status.name())}"
+              th:text="${pedido.status.descricao}"></span>
     </div>
 
+    <div class="alert alert-success" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
-    <div class="card">
+    <ol class="andamento" th:if="${pedido.status.name() != 'CANCELADO'}">
+        <li th:classappend="${pedido.status.ordinal() >= 1} ? 'feito'">Pago</li>
+        <li th:classappend="${pedido.status.ordinal() >= 2} ? 'feito'">Em preparo</li>
+        <li th:classappend="${pedido.status.ordinal() >= 3} ? 'feito'">Pronto</li>
+        <li th:classappend="${pedido.status.ordinal() >= 4} ? 'feito'">Retirado</li>
+    </ol>
 
-        <h2>Itens do pedido</h2>
+    <div class="duas-colunas">
+        <div class="card">
+            <h2>Itens do pedido</h2>
+            <p class="muted" th:if="${#lists.isEmpty(pedido.itens)}">Nenhum produto no pedido ainda.</p>
 
-        <table>
+            <div class="tabela" th:unless="${#lists.isEmpty(pedido.itens)}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Preço</th>
+                        <th>Subtotal</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${pedido.itens}">
+                        <td th:text="${item.produto.nome}"></td>
+                        <td th:text="${item.quantidade}"></td>
+                        <td class="numero" th:text="${'R$ ' + #numbers.formatDecimal(item.precoUnitario, 1, 'POINT', 2, 'COMMA')}"></td>
+                        <td class="numero" th:text="${'R$ ' + #numbers.formatDecimal(item.subtotal, 1, 'POINT', 2, 'COMMA')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-            <thead>
+        <div>
+            <div class="card">
+                <h2>Próximo passo</h2>
+                <p th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO' and pagamento == null}">
+                    Este pedido ainda está aguardando o cliente iniciar o pagamento.
+                </p>
+                <form th:if="${pagamento != null and pagamento.status.name() == 'PENDENTE'}"
+                      th:action="@{/pagamento/{id}/aprovar(id=${pagamento.id})}" method="post">
+                    <button class="btn-largo" type="submit">Confirmar pagamento</button>
+                </form>
+                <form th:if="${pedido.status.name() == 'PAGO'}"
+                      th:action="@{/funcionario/pedido/{id}/preparar(id=${pedido.id})}" method="post">
+                    <button class="btn-largo" type="submit">Iniciar preparo</button>
+                </form>
+                <form th:if="${pedido.status.name() == 'EM_PREPARO'}"
+                      th:action="@{/funcionario/pedido/{id}/pronto(id=${pedido.id})}" method="post">
+                    <button class="btn-largo" type="submit">Marcar como pronto</button>
+                </form>
+                <form th:if="${pedido.status.name() == 'PRONTO'}"
+                      th:action="@{/funcionario/pedido/{id}/retirar(id=${pedido.id})}" method="post">
+                    <button class="btn-largo" type="submit">Confirmar retirada</button>
+                </form>
+                <p th:if="${pedido.status.name() == 'RETIRADO'}">Pedido finalizado e retirado.</p>
+                <p th:if="${pedido.status.name() == 'CANCELADO'}">Pedido cancelado.</p>
+            </div>
 
-            <tr>
-                <th>Produto</th>
-                <th>Quantidade</th>
-                <th>Preço</th>
-                <th>Subtotal</th>
-            </tr>
+            <div class="card">
+                <h2>Resumo</h2>
+                <dl class="dados">
+                    <dt>Cliente</dt>
+                    <dd th:text="${pedido.usuario.nome}"></dd>
+                    <dt>Tipo</dt>
+                    <dd th:text="${pedido.tipoPedido.descricao}"></dd>
+                    <dt th:if="${pedido.horarioRetirada != null}">Retirada</dt>
+                    <dd th:if="${pedido.horarioRetirada != null}"
+                        th:text="${#temporals.format(pedido.horarioRetirada, 'dd/MM/yyyy HH:mm')}"></dd>
+                    <dt th:if="${!#strings.isEmpty(pedido.observacao)}">Observação</dt>
+                    <dd th:if="${!#strings.isEmpty(pedido.observacao)}" th:text="${pedido.observacao}"></dd>
+                    <dt th:if="${pedido.codigoRetirada != null}">Código de retirada</dt>
+                    <dd th:if="${pedido.codigoRetirada != null}" th:text="${pedido.codigoRetirada}"></dd>
+                </dl>
+                <div class="total">
+                    Total
+                    <strong th:text="${'R$ ' + #numbers.formatDecimal(pedido.valorTotal, 1, 'POINT', 2, 'COMMA')}"></strong>
+                </div>
+            </div>
 
-            </thead>
-
-            <tbody>
-
-            <tr th:each="item : ${pedido.itens}">
-
-                <td th:text="${item.produto.nome}">
-                    Produto
-                </td>
-
-                <td th:text="${item.quantidade}">
-                    1
-                </td>
-
-                <td th:text="${'R$ ' + #numbers.formatDecimal(item.precoUnitario, 1, 2)}">
-                    R$ 0,00
-                </td>
-
-                <td th:text="${'R$ ' + #numbers.formatDecimal(item.subtotal, 1, 2)}">
-                    R$ 0,00
-                </td>
-
-            </tr>
-
-            </tbody>
-
-        </table>
-
+            <div class="card" th:if="${pagamento != null}">
+                <h2>Pagamento</h2>
+                <dl class="dados">
+                    <dt>Status</dt>
+                    <dd><span class="status" th:classappend="${'status-' + #strings.toLowerCase(pagamento.status.name())}"
+              th:text="${pagamento.status.descricao}"></span></dd>
+                    <dt>Forma</dt>
+                    <dd th:text="${pagamento.formaPagamento.descricao}"></dd>
+                    <dt>Valor</dt>
+                    <dd th:text="${'R$ ' + #numbers.formatDecimal(pagamento.valor, 1, 'POINT', 2, 'COMMA')}"></dd>
+                </dl>
+            </div>
+        </div>
     </div>
-
-
-    <div class="card"
-         th:if="${pagamento != null}">
-
-        <h2>Pagamento</h2>
-
-        <p>
-            <strong>Status:</strong>
-
-            <span th:text="${pagamento.status.descricao}">
-                Status
-            </span>
-        </p>
-
-        <p>
-            <strong>Forma de pagamento:</strong>
-
-            <span th:text="${pagamento.formaPagamento.descricao}">
-                Forma
-            </span>
-        </p>
-
-        <p>
-            <strong>Valor:</strong>
-
-            <span th:text="${'R$ ' + #numbers.formatDecimal(pagamento.valor, 1, 2)}">
-                R$ 0,00
-            </span>
-        </p>
-
-        <form th:if="${pagamento.status.name() == 'PENDENTE'}"
-              th:action="@{/pagamento/{id}/aprovar(id=${pagamento.id})}"
-              method="post">
-
-            <button type="submit">
-                Confirmar pagamento
-            </button>
-
-        </form>
-
-    </div>
-
-
-    <div class="card"
-         th:if="${pagamento == null && pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">
-
-        <p>
-            Este pedido ainda está aguardando o cliente iniciar o pagamento.
-        </p>
-
-    </div>
-
-
-    <div class="card">
-
-        <h2>Ações do pedido</h2>
-
-        <div class="actions">
-
-            <form th:if="${pedido.status.name() == 'PAGO'}"
-                  th:action="@{/funcionario/pedido/{id}/preparar(id=${pedido.id})}"
-                  method="post">
-
-                <button type="submit">
-                    Iniciar preparo
-                </button>
-
-            </form>
-
-
-            <form th:if="${pedido.status.name() == 'EM_PREPARO'}"
-                  th:action="@{/funcionario/pedido/{id}/pronto(id=${pedido.id})}"
-                  method="post">
-
-                <button type="submit">
-                    Marcar como pronto
-                </button>
-
-            </form>
-
-
-            <form th:if="${pedido.status.name() == 'PRONTO'}"
-                  th:action="@{/funcionario/pedido/{id}/retirar(id=${pedido.id})}"
-                  method="post">
-
-                <button type="submit">
-                    Confirmar retirada
-                </button>
-
-            </form>
-
-        </div>
-
-
-        <div th:if="${pedido.status.name() == 'AGUARDANDO_PAGAMENTO'}">
-
-            <p>
-                O pedido precisa ter o pagamento aprovado antes de iniciar o preparo.
-            </p>
-
-        </div>
-
-
-        <div th:if="${pedido.status.name() == 'RETIRADO'}">
-
-            <p>
-                Pedido finalizado e retirado.
-            </p>
-
-        </div>
-
-
-        <div th:if="${pedido.status.name() == 'CANCELADO'}">
-
-            <p>
-                Pedido cancelado.
-            </p>
-
-        </div>
-
-
-        <div class="actions">
-
-            <a class="btn btn-light"
-               th:href="@{/funcionario}">
-                Voltar
-            </a>
-
-        </div>
-
-    </div>
-
 </main>
 
 </body>
-
 </html>

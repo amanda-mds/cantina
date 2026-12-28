@@ -2,41 +2,48 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" th:href="@{/css/estilo.css}">
-    <title>Cadastro - APPetite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar conta - APPetite</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 
 <header th:replace="~{fragments/header :: header}"></header>
 
 <main class="auth">
-    <div class="card">
+    <div class="auth-lado">
+        <h2>Crie sua conta e peça sem fila</h2>
+        <img th:src="@{/images/categorias/lanche.svg}" alt="">
+    </div>
+
+    <div class="auth-form">
         <h1>Criar conta</h1>
+
         <div class="alert alert-error" th:if="${erro}" th:text="${erro}"></div>
 
         <form th:action="@{/cadastro}" th:object="${usuario}" method="post">
             <label for="nome">Nome</label>
             <input id="nome" th:field="*{nome}" type="text">
-            <small th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></small>
+            <small class="campo-erro" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></small>
 
             <label for="email">E-mail</label>
             <input id="email" th:field="*{email}" type="email">
-            <small th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            <small class="campo-erro" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
 
-            <label for="telefone">Telefone</label>
-            <input id="telefone" th:field="*{telefone}" type="text">
-            <small th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}"></small>
+            <label for="telefone">Telefone com DDD</label>
+            <input id="telefone" th:field="*{telefone}" type="tel">
+            <small class="campo-erro" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}"></small>
 
-            <label for="senha">Senha</label>
+            <label for="senha">Senha (mínimo de 6 caracteres)</label>
             <input id="senha" th:field="*{senha}" type="password">
-            <small th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></small>
+            <small class="campo-erro" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></small>
 
-            <button type="submit">Cadastrar</button>
+            <button class="btn-largo" type="submit">Cadastrar</button>
         </form>
 
-        <p><a th:href="@{/login}">Já tenho uma conta</a></p>
+        <p>Já tem uma conta? <a th:href="@{/login}">Entrar</a></p>
     </div>
 </main>
+
 </body>
 </html>

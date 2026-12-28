@@ -7,15 +7,7 @@
     <title>Painel do funcionário</title>
 </head>
 <body>
-<header>
-    <div class="wrap">
-        <div class="brand">APPetite - Funcionário</div>
-        <nav>
-            <a th:href="@{/funcionario}">Pedidos</a>
-            <a th:href="@{/funcionario/verificar}">Verificar retirada</a>
-        </nav>
-    </div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main>
     <div class="card">

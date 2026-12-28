@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<header th:fragment="header">
+    <div class="wrap">
+        <a class="brand" th:href="@{/}">APPetite</a>
+
+        <nav>
+            <a th:href="@{/cardapio}">Cardápio</a>
+
+            <a sec:authorize="hasRole('CLIENTE')" th:href="@{/pedido/novo}">Novo pedido</a>
+            <a sec:authorize="hasRole('CLIENTE')" th:href="@{/pedido/meus}">Meus pedidos</a>
+
+            <a sec:authorize="hasAnyRole('FUNCIONARIO', 'GERENTE')" th:href="@{/funcionario}">Pedidos</a>
+            <a sec:authorize="hasAnyRole('FUNCIONARIO', 'GERENTE')" th:href="@{/funcionario/verificar}">Verificar retirada</a>
+
+            <a sec:authorize="hasRole('GERENTE')" th:href="@{/gerente}">Painel</a>
+            <a sec:authorize="hasRole('GERENTE')" th:href="@{/gerente/produtos}">Produtos</a>
+            <a sec:authorize="hasRole('GERENTE')" th:href="@{/gerente/usuarios}">Usuários</a>
+
+            <a sec:authorize="isAnonymous()" th:href="@{/login}">Entrar</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/cadastro}">Cadastrar</a>
+
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit">Sair</button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>

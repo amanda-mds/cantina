@@ -6,17 +6,7 @@
 <link rel="stylesheet" th:href="@{/css/estilo.css}">
     <title>APPetite</title>
 </head>
-<body>
-<header>
-    <div class="wrap">
-        <div class="brand">APPetite</div>
-        <nav>
-            <a th:href="@{/cardapio}">Cardápio</a>
-            <a th:href="@{/login}">Entrar</a>
-            <a th:href="@{/cadastro}">Cadastrar</a>
-        </nav>
-    </div>
-</header>
+<body><header th:replace="~{fragments/header :: header}"></header>
 <main>
     <div class="card">
         <h1>Cantina APPetite</h1>

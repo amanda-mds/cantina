@@ -10,22 +10,7 @@
 
 <body>
 
-<header>
-    <div class="wrap">
-        <div class="brand">APPetite - Gerente</div>
-
-        <nav>
-            <a th:href="@{/gerente}">Painel</a>
-            <a th:href="@{/gerente/produtos}">Produtos</a>
-            <a th:href="@{/gerente/usuarios}">Usuários</a>
-            <a th:href="@{/funcionario}">Pedidos</a>
-
-            <form th:action="@{/logout}" method="post" class="inline-form">
-                <button type="submit">Sair</button>
-            </form>
-        </nav>
-    </div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main>
 

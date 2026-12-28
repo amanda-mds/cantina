@@ -7,6 +7,9 @@
     <title>Detalhes do pagamento</title>
 </head>
 <body>
+
+<header th:replace="~{fragments/header :: header}"></header>
+
 <main>
     <div class="card">
         <h1 th:text="${'Pagamento #' + pagamento.id}"></h1>

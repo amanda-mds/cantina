@@ -3,10 +3,13 @@ package com.senai.cantina.cantina.api;
 import java.util.List;
 
 import com.senai.cantina.cantina.dto.ProdutoResponse;
+import com.senai.cantina.cantina.exception.RecursoNaoEncontradoException;
+import com.senai.cantina.cantina.model.Produto;
 import com.senai.cantina.cantina.model.Produto.CategoriaProduto;
 import com.senai.cantina.cantina.service.ProdutoService;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,5 +33,16 @@ public class ProdutoApiController {
                 .stream()
                 .map(ProdutoResponse::de)
                 .toList();
+    }
+
+    @GetMapping("/{id}")
+    public ProdutoResponse buscar(@PathVariable Long id) {
+        Produto produto = produtoService.buscarPorId(id);
+
+        if (!produto.isAtivo()) {
+            throw new RecursoNaoEncontradoException("produto", id);
+        }
+
+        return ProdutoResponse.de(produto);
     }
 }
